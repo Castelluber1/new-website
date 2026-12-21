@@ -7,14 +7,79 @@
 // (AI agents / audits) get the markdown variant.
 
 export const config = {
-  // run on page-like paths only; skip assets (anything with a dot) and _next
-  matcher: ['/((?!_next/|.*\\.).*)'],
+  // page-like paths (no dot, no _next) + the machine-readable files AI crawlers read
+  matcher: ['/((?!_next/|.*\\.).*)', '/llms.txt', '/llms-full.txt', '/robots.txt', '/sitemap.xml'],
 };
 
-export default async function middleware(request) {
+// ---- AI crawler log (Home Supa, table ai_bot_hits, insert-only for anon) ----
+// Records which pages AI assistants/crawlers read. Fire-and-forget via waitUntil:
+// never delays or changes the response; any failure is swallowed.
+const AI_LOG_URL = 'https://hermes-supabase.oaskzv.easypanel.host/rest/v1/ai_bot_hits';
+const AI_LOG_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzg4OTYxNTMyLCJleHAiOjIxMDQzMjE1MzJ9.3O-afZeipWKoTIaYWIPFSXmeHqQYi0Wsv0c0y7XDo-w'; // same public anon key used by pt/consulta-canada.html
+// [UA substring, bot name, company, kind] — kind: usuario = fetched live to answer a person's question;
+// busca = AI search index; treino = model training crawl
+const AI_BOTS = [
+  ['ChatGPT-User', 'ChatGPT-User', 'OpenAI', 'usuario'],
+  ['OAI-SearchBot', 'OAI-SearchBot', 'OpenAI', 'busca'],
+  ['GPTBot', 'GPTBot', 'OpenAI', 'treino'],
+  ['Perplexity-User', 'Perplexity-User', 'Perplexity', 'usuario'],
+  ['PerplexityBot', 'PerplexityBot', 'Perplexity', 'busca'],
+  ['Claude-User', 'Claude-User', 'Anthropic', 'usuario'],
+  ['Claude-SearchBot', 'Claude-SearchBot', 'Anthropic', 'busca'],
+  ['ClaudeBot', 'ClaudeBot', 'Anthropic', 'treino'],
+  ['Google-CloudVertexBot', 'Google-CloudVertexBot', 'Google', 'usuario'],
+  ['GoogleOther', 'GoogleOther', 'Google', 'treino'],
+  ['MistralAI-User', 'MistralAI-User', 'Mistral', 'usuario'],
+  ['DuckAssistBot', 'DuckAssistBot', 'DuckDuckGo', 'usuario'],
+  ['meta-externalfetcher', 'meta-externalfetcher', 'Meta', 'usuario'],
+  ['meta-externalagent', 'meta-externalagent', 'Meta', 'treino'],
+  ['Applebot', 'Applebot', 'Apple', 'busca'],
+  ['Amazonbot', 'Amazonbot', 'Amazon', 'busca'],
+  ['YouBot', 'YouBot', 'You.com', 'busca'],
+  ['cohere-ai', 'cohere-ai', 'Cohere', 'treino'],
+  ['Bytespider', 'Bytespider', 'ByteDance', 'treino'],
+  ['CCBot', 'CCBot', 'Common Crawl', 'treino'],
+];
+
+function logAiBot(request, context) {
+  try {
+    const ua = request.headers.get('user-agent') || '';
+    const hit = AI_BOTS.find((b) => ua.includes(b[0]));
+    if (!hit) return;
+    const url = new URL(request.url);
+    const row = {
+      bot: hit[1],
+      empresa: hit[2],
+      tipo: hit[3],
+      path: url.pathname,
+      idioma: url.pathname.startsWith('/pt') ? 'pt' : 'en',
+      ua: ua.slice(0, 300),
+      pais: request.headers.get('x-vercel-ip-country') || null,
+      referer: (request.headers.get('referer') || '').slice(0, 300) || null,
+    };
+    const p = fetch(AI_LOG_URL, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        apikey: AI_LOG_KEY,
+        authorization: 'Bearer ' + AI_LOG_KEY,
+        prefer: 'return=minimal',
+      },
+      body: JSON.stringify(row),
+    }).catch(() => {});
+    if (context && typeof context.waitUntil === 'function') context.waitUntil(p);
+  } catch (_e) {
+    // logging must never affect the page
+  }
+}
+
+export default async function middleware(request, context) {
+  logAiBot(request, context);
   try {
     // loop guard: our own internal fetch carries this header -> bail immediately
     if (request.headers.get('x-md-passthrough')) return;
+    // machine-readable files are only logged, never converted
+    if (/\.(txt|xml)$/.test(new URL(request.url).pathname)) return;
 
     const accept = request.headers.get('accept') || '';
     if (!accept.includes('text/markdown')) return; // not asking for markdown -> no-op
