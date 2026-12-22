@@ -31,3 +31,5 @@ Only free licenses that do not require credit: Pixabay Content License, Pexels L
 | o-que-preciso-para-morar-no-canada.webp | https://pixabay.com/photos/merry-christmas-boarding-pass-travel-5219496/ | JoshuaWoroniecki | Pixabay Content License | 2026-12-22 |
 | profissoes-mais-demandadas-canada-2026.webp | https://pixabay.com/photos/surgery-hospital-doctor-care-1822458/ | sasint | Pixabay Content License | 2026-12-22 |
 | vale-a-pena-morar-no-canada.webp | https://pixabay.com/photos/banff-banff-national-park-10279796/ | NUNZG | Pixabay Content License | 2026-12-22 |
+| express-entry-over-40-realistic-crs-strategy.webp | https://pixabay.com/photos/entrepreneur-startup-woman-macbook-593357/ | StartupStockPhotos | Pixabay Content License | 2026-12-22 |
+| trabalhar-no-canada-para-brasileiros.webp | https://pixabay.com/photos/student-typing-keyboard-text-woman-849824/ | StartupStockPhotos | Pixabay Content License | 2026-12-22 |
