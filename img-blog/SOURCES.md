@@ -33,3 +33,5 @@ Only free licenses that do not require credit: Pixabay Content License, Pexels L
 | vale-a-pena-morar-no-canada.webp | https://pixabay.com/photos/banff-banff-national-park-10279796/ | NUNZG | Pixabay Content License | 2026-12-22 |
 | express-entry-over-40-realistic-crs-strategy.webp | https://pixabay.com/photos/entrepreneur-startup-woman-macbook-593357/ | StartupStockPhotos | Pixabay Content License | 2026-12-22 |
 | trabalhar-no-canada-para-brasileiros.webp | https://pixabay.com/photos/student-typing-keyboard-text-woman-849824/ | StartupStockPhotos | Pixabay Content License | 2026-12-22 |
+| francophone-mobility-program-canada-2026.webp | https://pixabay.com/photos/algonquin-autumn-beautiful-beauty-3814579/ | jameswheeler | Pixabay Content License | 2026-12-22 |
+| noc-2021-code-picking-guide-immigration-canada.webp | https://pixabay.com/photos/application-work-looking-for-a-job-3653359/ | geralt | Pixabay Content License | 2026-12-22 |
