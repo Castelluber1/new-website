@@ -26,7 +26,7 @@ def get_og_image(filepath, title, content):
                 return f"https://www.upimmigration.ca{img_src}"
             return img_src
         # Fallback for blog posts
-        return "https://www.upimmigration.ca/img-blog/banking-mobile-canada.jpg"
+        return "https://www.upimmigration.ca/img/Up_Immigration_logo.webp"
 
     # Default: site logo
     return "https://www.upimmigration.ca/img/logo.webp"
